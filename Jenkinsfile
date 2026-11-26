@@ -18,29 +18,25 @@ pipeline {
             }
         }
 
-        // 2. Статичний аналіз коду
-        stage('Static Code Analysis') {
+        // 2. Створення середовища та встановлення залежностей
+        stage('Install Dependencies') {
             steps {
                 sh '''
                     python3 -m venv $VENV
                     .venv/bin/pip install --upgrade pip
-                    .venv/bin/pip install pylint
+                    .venv/bin/pip install -r requirements.txt
                 '''
+            }
+        }
 
+        // 3. Статичний аналіз коду
+        stage('Static Code Analysis') {
+            steps {
                 sh '''
                     .venv/bin/pylint \
                     --disable=C,R \
                     --fail-under=5.0 \
                     features/steps/ pages/
-                '''
-            }
-        }
-
-        // 3. Встановлення залежностей
-        stage('Install Dependencies') {
-            steps {
-                sh '''
-                    .venv/bin/pip install -r requirements.txt
                 '''
             }
         }
